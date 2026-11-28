@@ -144,3 +144,12 @@ def test_the_template_leaves_the_solutions_out():
     with open(os.path.join(docs, "kalman.tex"), encoding="utf-8") as handle:
         tex = handle.read()
     assert "supervisor only" not in tex, "solution text belongs in docs/solutions/, not in kalman.tex"
+
+
+def test_check_finds_the_lab_and_lists_every_block(capsys):
+    check = load("check.py")
+    assert check.find_root() == ROOT
+    assert check.main([]) == 0
+    out = capsys.readouterr().out
+    for block in ("1.1", "1.5", "2.1", "4.5", "task 1"):
+        assert f"\n{block} " in out, block

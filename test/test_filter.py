@@ -1,8 +1,6 @@
-"""Self check of the student files, one task at a time, without ROS and without the simulator.
+"""Self check of the student files, without the simulator: python3 check.py 1.3 (one block), 1 (a task).
 
-    python3 -m pytest test/test_filter.py -q -k task1
-    python3 -m pytest test/test_filter.py -q -k task2
-    python3 -m pytest test/test_filter.py -q -k task4        (3.4 and 3.5 need a sourced ROS 2)
+The tests of block x.y are called test_taskx_y_...; 4.4 and 4.5 need a sourced ROS 2.
 """
 import math
 import os
@@ -157,13 +155,13 @@ def test_task2_the_odometry_pins_the_velocity_and_carries_the_position():
     ((0.0, 0.0, 0.0), (0.0, 0.0, 0.5), 1.0, (0.0, 0.0, 0.5)),                       # turning on the spot
     ((0.0, 0.0, 3.0), (0.0, 0.0, 0.5), 1.0, (0.0, 0.0, 3.5 - 2 * math.pi)),         # theta stays in -pi .. pi
 ])
-def test_task3_1_motion_model_drives_with_the_velocity_of_the_robot(x, u, dt, new):
+def test_task4_1_motion_model_drives_with_the_velocity_of_the_robot(x, u, dt, new):
     assert M.motion_model(np.array(x), u, dt) == pytest.approx(new, abs=1e-9), \
         f"f(x, u) of the handout for x = {x}, u = {u}, dt = {dt}"
 
 
 @pytest.mark.parametrize("theta", [0.0, 0.7, 2.5, -1.9])
-def test_task3_2_the_jacobian_is_the_derivative_of_the_motion_model(theta):
+def test_task4_2_the_jacobian_is_the_derivative_of_the_motion_model(theta):
     x, u, dt, eps = np.array([3.0, -1.0, theta]), (0.4, 0.1, 0.3), 0.5, 1e-6
     numeric = np.column_stack([(M.motion_model(x + eps * e, u, dt) - M.motion_model(x - eps * e, u, dt)) / (2 * eps)
                                for e in np.eye(3)])
@@ -171,7 +169,7 @@ def test_task3_2_the_jacobian_is_the_derivative_of_the_motion_model(theta):
         "F is not the derivative of your motion_model: compare the third column with question 3 of the theory"
 
 
-def test_task3_3_predict_nonlinear_takes_f_and_carries_P_with_F():
+def test_task4_3_predict_nonlinear_takes_f_and_carries_P_with_F():
     f = KF.KalmanFilter([0.0, 0.0, 0.0], np.diag([0.1, 0.1, 0.2]))
     F = np.array([[1.0, 0.0, -0.5], [0.0, 1.0, 1.0], [0.0, 0.0, 1.0]])
     Q = np.diag([0.01, 0.01, 0.001])
@@ -180,7 +178,7 @@ def test_task3_3_predict_nonlinear_takes_f_and_carries_P_with_F():
     assert f.P == pytest.approx(F @ np.diag([0.1, 0.1, 0.2]) @ F.T + Q), "self.P = F P F^T + Q"
 
 
-def test_task3_the_ekf_finds_a_wrong_heading_from_gps_alone():
+def test_task4_the_ekf_finds_a_wrong_heading_from_gps_alone():
     rng, dt, heading, u = random.Random(2), 0.02, 0.5, (0.5, 0.0, 0.0)
     f, pose = KF.KalmanFilter([2.0, 1.0, -0.5], np.diag([0.25, 0.25, 1.0])), np.array([2.0, 1.0, heading])
     for n in range(1, 1501):                                        # 30 s at 50 Hz, a fix every 0.2 s
@@ -208,12 +206,12 @@ def node():
     rclpy.shutdown()
 
 
-def test_task3_4_the_node_offers_the_reset_service(node):
+def test_task4_4_the_node_offers_the_reset_service(node):
     names = [node.resolve_service_name(service.srv_name) for service in node.services]
     assert "/kalman/reset" in names, "no service /kalman/reset: STUDENT 4.4 in create_reset_service"
 
 
-def test_task3_5_reset_drops_the_filter_and_reads_the_parameters(node):
+def test_task4_5_reset_drops_the_filter_and_reads_the_parameters(node):
     from rclpy.parameter import Parameter
     from std_srvs.srv import Trigger
     node.kf = KF.KalmanFilter([1.0, 2.0, 0.0], np.eye(3))

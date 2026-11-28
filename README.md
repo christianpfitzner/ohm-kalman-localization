@@ -17,7 +17,8 @@ Handout: [docs/kalman.pdf](docs/kalman.pdf).
 | 4 (extra) | an EKF of your own, heading in the state (4.1–4.3), reset service (4.4, 4.5) | as task 0 | `... --ros-args -p task:=4 -p sigma_v:=0.2` |
 
 Your code: `student/kalman_filter.py`, `student/models.py`, two blocks of task 4 in `student/kalman_node.py`.
-Tests without the simulator: `python3 -m pytest test -q -k task1` (`task2`, `task4`). Hints, one at a time:
+Tests without the simulator: `python3 check.py 1.3` (a block), `1` (a task), nothing (all); from any folder
+`ros2 run ohm_kalman_localization check.py 1.3`. Hints, one at a time:
 `python3 hint.py 1.3`. Plots of the last run: `ros2 run ohm_kalman_localization plot_run.py`.
 
 | task 1, GPS alone | task 2, GPS and odometry |

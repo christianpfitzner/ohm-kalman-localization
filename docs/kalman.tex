@@ -262,11 +262,17 @@ A block that is still empty stops the node with \thema{NotImplementedError: STUD
 of the lab), with \href{https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools.html}{beginner tutorials} on
 nodes, topics, services and parameters. Each task links the pages it uses.
 
-\paragraph{Self check.} Tests per task, without the simulator; \thema{-k} selects the tests whose name contains
-the text, e.g. \thema{-k task1\_3} the tests of block 1.3:
+\paragraph{Self check.} Tests of your blocks, without the simulator. In the folder
+\datei{ohm\_kalman\_localization}:
 \begin{lstlisting}
-python3 -m pytest test/test_filter.py -q -k task1
+python3 check.py 1.3
 \end{lstlisting}
+The same from any folder:
+\begin{lstlisting}
+ros2 run ohm_kalman_localization check.py 1.3
+\end{lstlisting}
+\thema{check.py 1.3} runs the tests of block 1.3 and shows what went wrong, \thema{check.py 1} lists every block
+of task 1 as \emph{empty}, \emph{fails} or \emph{passes}, \thema{check.py} alone every block of the lab.
 
 \paragraph{Three terminals.} All of them in the workspace, sourced.
 \begin{center}\small
@@ -451,7 +457,7 @@ print the \thema{.shape} of each factor.
 \where{\datei{models.py}, \thema{cv\_model(dt)}}
 \given{\thema{dt} \(= \Delta t\), the length of the step in seconds}
 \result{\thema{A} \(= \mat A\) of (3.13), a \(4 \times 4\) numpy array}
-\test{\thema{cv\_model(0.5) @ [0, 0, 2, 4]} gives \thema{[1, 2, 2, 4]};\quad \thema{pytest -k task1\_1}}
+\test{\thema{cv\_model(0.5) @ [0, 0, 2, 4]} gives \thema{[1, 2, 2, 4]};\quad \thema{python3 check.py 1.1}}
 \end{todo}
 
 \begin{todo}{1.2}
@@ -460,7 +466,7 @@ print the \thema{.shape} of each factor.
        \thema{A} \(= \mat A\), \thema{Q} \(= \mat Q\)}
 \result{\thema{self.x} \(\leftarrow \tilde{\vec x}_n\) of (3.6) and \thema{self.P} \(\leftarrow \tilde{\mat P}_n\)
        of (3.8)}
-\test{\thema{pytest -k task1\_2}}
+\test{\thema{python3 check.py 1.2}}
 \end{todo}
 
 \begin{todo}{1.3}
@@ -470,7 +476,7 @@ print the \thema{.shape} of each factor.
 \result{first \thema{S} \(= \mat H \tilde{\mat P}_n \mat H\T + \mat R\), the bracket of (3.10), then
        \thema{K} \(= \mat K_n\) of (3.10). For a GPS fix \thema{K} is \(4 \times 2\): one row per entry of the
        state, one column per measured value. The \thema{return} is below your lines}
-\test{\thema{pytest -k task1\_3}: the covariance example of the script}
+\test{\thema{python3 check.py 1.3}: the covariance example of the script}
 \end{todo}
 
 \begin{todo}{1.4}
@@ -480,7 +486,7 @@ print the \thema{.shape} of each factor.
        computed above your block}
 \result{two lines: \thema{self.x} \(\leftarrow \tilde{\vec x}^+_n\) of (3.11), then \thema{self.P}
        \(\leftarrow \tilde{\mat P}^+_n\) of (3.12). On the right side \thema{self.P} is still \(\tilde{\mat P}_n\)}
-\test{\thema{pytest -k task1\_4}: the covariance example and the worked example of the script}
+\test{\thema{python3 check.py 1.4}: the covariance example and the worked example of the script}
 \end{todo}
 
 \begin{note}
@@ -490,13 +496,13 @@ over the step: per axis \(\mat Q = \sigma_a^2 \, \vec g \vec g\T\) with \(\vec g
 The node uses \(\sigma_a = 0.3\)\,m/s\(^2\): the robot brakes and starts with 0.3\,m/s\(^2\).
 \end{note}
 
-\thema{pytest -k task1} also tries two examples of the script: the covariance ellipse (\(\tilde{\mat P} =
+\thema{python3 check.py 1} also tries two examples of the script: the covariance ellipse (\(\tilde{\mat P} =
 \big(\begin{smallmatrix}2.56 & 1.2\\ 1.2 & 1.0\end{smallmatrix}\big)\), only \(x\) measured with
 \(\sigma = 0.6\), gives \(\mat K = (0.877,\ 0.411)\T\)), and the worked example (after 100 fixes the velocity is
-\((1,\ 0.5)\)). The tests of 1.5 and \thema{test\_task1\_all\_blocks\_together} fail until \cref{sec:task1b}.
+\((1,\ 0.5)\)). Block 1.5 and the line \emph{task 1 (all blocks together)} stay open until \cref{sec:task1b}.
 
 \begin{checkpoint}
-\thema{pytest -k "task1\_1 or task1\_2 or task1\_3 or task1\_4"} passes. Why does a measurement of \(x\) alone change the estimate of
+\thema{python3 check.py 1} shows 1.1 to 1.4 as \emph{passes}. Why does a measurement of \(x\) alone change the estimate of
 \(v_x\)? Look at \(\tilde{\mat P}\) before the correction.
 \end{checkpoint}
 \solution{task1a}
@@ -525,7 +531,7 @@ state). Write down which \(\mat H\) gives \(\mat H \tilde{\vec x} = (x, y)\T\) b
        by row in the order \(x, y, z\), roll, pitch, yaw (\cref{tab:sensors})}
 \result{\thema{z} \(= \hat{\vec y}\), \thema{H} \(= \mat H\) (\(2 \times 4\)) and \thema{R} \(= \mat R\)
        (\(2 \times 2\)) of \cref{eq:gps}, as numpy arrays}
-\test{\thema{pytest -k task1\_5}}
+\test{\thema{python3 check.py 1.5}}
 \end{todo}
 
 The node starts at the first fix with velocity 0 and \(\sigma_v = 1\)\,m/s, predicts ten times per second and
@@ -539,7 +545,7 @@ corrects with every fix. Every 5\,s it prints the state, \(\sigma\) and the gain
 \expected[]{task1}
 
 \begin{checkpoint}
-\thema{pytest -k task1} passes. The filter is about two times better than the GPS, and the NEES is about 1.
+\thema{python3 check.py 1} passes. The filter is about two times better than the GPS, and the NEES is about 1.
 \end{checkpoint}
 \solution{task1b}
 
@@ -636,7 +642,7 @@ correct velocity keeps the position correct between two fixes.
        and \thema{sigma\_v} \(= \sigma_v\)}
 \result{\thema{z} \(= \hat{\vec y}\) of \cref{eq:odom-y}, \thema{H} \(= \mat H\) (\(2 \times 4\)) and \thema{R}
        \(= \mat R\) (\(2 \times 2\)) of \cref{eq:odom-hr}, as numpy arrays}
-\test{\thema{pytest -k task2}}
+\test{\thema{python3 check.py 2.1}}
 \end{todo}
 
 Run the values of \(\sigma_v\) in \cref{tab:sigmav}, one lap each.
@@ -667,7 +673,7 @@ Run the values of \(\sigma_v\) in \cref{tab:sigmav}, one lap each.
 \expected[\(\sigma_v = 0.05\); ]{task2}
 
 \begin{checkpoint}
-\thema{pytest -k task2} passes. Name the \(\sigma_v\) you keep, and why.
+\thema{python3 check.py 2} passes. Name the \(\sigma_v\) you keep, and why.
 \end{checkpoint}
 \solution{task2a}
 
@@ -960,7 +966,7 @@ error of \(\theta\) into \(x\) and \(y\). After a few prediction steps \(\tilde{
        \(= v_x^R, v_y^R, \omega\); \thema{dt} \(= \Delta t\)}
 \result{\thema{x\_new} \(= \vec f(\vec x, \vec u)\) of \cref{eq:f}, a numpy array of three numbers. The line below
        your block keeps \(\theta\) between \(-\pi\) and \(\pi\)}
-\test{\thema{pytest -k task4\_1}}
+\test{\thema{python3 check.py 4.1}}
 \end{todo}
 
 \begin{todo}{4.2}
@@ -968,7 +974,7 @@ error of \(\theta\) into \(x\) and \(y\). After a few prediction steps \(\tilde{
 \given{\thema{theta} \(= \theta\), \thema{vx}, \thema{vy} \(= v_x^R, v_y^R\), \thema{dt} \(= \Delta t\)}
 \result{\thema{F} \(= \mat F\) of \cref{eq:F} (\(3 \times 3\)), with \(\partial f_1/\partial\theta\) and
        \(\partial f_2/\partial\theta\) from question 3 of \cref{sec:ekf-theory}}
-\test{\thema{pytest -k task4\_2} compares your \(\mat F\) with a numerical derivative of your \(\vec f\)}
+\test{\thema{python3 check.py 4.2} compares your \(\mat F\) with a numerical derivative of your \(\vec f\)}
 \end{todo}
 
 \begin{todo}{4.3}
@@ -977,7 +983,7 @@ error of \(\theta\) into \(x\) and \(y\). After a few prediction steps \(\tilde{
        \hat{\vec u}_n)\), \thema{F} \(= \mat F\) and \thema{Q} \(= \mat Q\), computed by the node}
 \result{\thema{self.x} \(\leftarrow \tilde{\vec x}_n\) and \thema{self.P} \(\leftarrow \tilde{\mat P}_n\) of the EKF
        column of the table above}
-\test{\thema{pytest -k task4}}
+\test{\thema{python3 check.py 4.3}, then \thema{python3 check.py 4}: all of task 4 together}
 \end{todo}
 
 \begin{note}
@@ -1012,7 +1018,7 @@ ros2 service call /kalman/reset std_srvs/srv/Trigger
 \given{\thema{Trigger}, the service type, already imported; the callback \thema{self.on\_reset}}
 \result{one call of \thema{self.create\_service} with the type, the name \thema{"\textasciitilde/reset"} (the
        \thema{\textasciitilde} puts it below the name of the node: \thema{/kalman/reset}) and the callback}
-\test{\thema{pytest -k task4\_4}; with the node running, \thema{ros2 service list} shows
+\test{\thema{python3 check.py 4.4}; with the node running, \thema{ros2 service list} shows
       \thema{/kalman/reset}}
 \end{todo}
 
@@ -1022,7 +1028,7 @@ ros2 service call /kalman/reset std_srvs/srv/Trigger
        filter; \thema{response}, an empty \thema{Trigger.Response}}
 \result{read the parameters, drop the filter (\thema{self.kf = None}), set \thema{response.success} and a
        short \thema{response.message}. The \thema{return} below your block sends the answer}
-\test{\thema{pytest -k task4\_5}; \thema{ros2 service call} prints your message}
+\test{\thema{python3 check.py 4.5}; \thema{ros2 service call} prints your message}
 \end{todo}
 
 \begin{enumerate}
@@ -1064,7 +1070,7 @@ start & 5\,s & 10\,s & 15\,s & filter in m & NEES & heading \\
 \expected[]{task4}
 
 \begin{checkpoint}
-\thema{pytest -k task4} passes. Explain with \(\mat F\) why the heading becomes known only while the robot drives.
+\thema{python3 check.py 4} passes. Explain with \(\mat F\) why the heading becomes known only while the robot drives.
 \end{checkpoint}
 \solution{task4}
 
