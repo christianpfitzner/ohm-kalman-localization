@@ -49,7 +49,7 @@ def find_root() -> str:
 
 def keys_of(name: str) -> list:
     """What a test checks, from its name: test_task1_3_... ['1.3'], test_task2_2_and_2_3_... ['2.2', '2.3'],
-    test_task1_all_... or test_stage1_... ['task 1'] (the blocks of task 1 together), test_extra_... ['extra']."""
+    test_task1_all_... or test_stage1_... ['task 1'] (the blocks of task 1 together), test_extra_... ['task Z']."""
     match = re.match(r"test_(?:task|stage)(\d+)(?:_(.*))?$", name)
     if match:
         task, rest = match[1], match[2] or ""
@@ -57,14 +57,18 @@ def keys_of(name: str) -> list:
         if numbers:
             return [f"{task}.{numbers[1]}"] + ([f"{numbers[2]}.{numbers[3]}"] if numbers[2] else [])
         return [f"task {task}"]
-    match = re.match(r"test_extra(?:_(\d+)(?:_|$))?", name)
+    match = re.match(r"test_extra(?:_Z?(\d+)(?:_|$))?", name)
     if match:
-        return [f"Z.{match[1]}"] if match[1] else ["extra"]
+        return [f"Z.{match[1]}"] if match[1] else ["task Z"]
     return []
 
 
 def task_of(key: str) -> str:
-    return "Z" if key == "extra" else key.replace("task ", "").split(".")[0]
+    return key.replace("task ", "").split(".")[0]
+
+
+def label(key: str) -> str:
+    return "extra" if key == "task Z" else key
 
 
 def empty_blocks(root: str) -> dict:
@@ -137,25 +141,28 @@ def overview(root: str, task: str = None) -> int:
         print(f"No block of task {task}.")
         return 0
     print(f"{'STUDENT':9s}{'state':10s}tests")
-    ok = True
+    first = None
     for key in sorted(keys, key=lambda k: (task_of(k).replace("Z", "99").zfill(3), not k[0].isdigit(), k)):
         states = groups[key]
         passed, skipped = states.count("passed"), states.count("skipped")
         if key in empty:
             state, note = "empty", f"raise NotImplementedError in {empty[key]}"
+        elif not states and f"task {task_of(key)}" in groups:
+            state, note = "written", f"checked by the tests of {label('task ' + task_of(key))} below"
         elif not states:
-            state, note = "written", "no test of its own: the handout says how to check it"
+            state, note = "written", "no test: the handout says how to check it"
         elif skipped and passed + skipped == len(states):
             state, note = "skipped", f"{skipped} need ROS 2: source install/setup.bash"
         elif passed == len(states):
             state, note = "passes", f"{passed} of {len(states)}"
         else:
             state, note = "fails", f"{passed} of {len(states)} pass"
-        ok = ok and state in ("passes", "skipped", "written")
+        if first is None and state in ("empty", "fails") and key[0].isdigit():
+            first = key
         together = "   (its blocks together)" if key.startswith("task") else ""
-        print(f"{key:9s}{state:10s}{note}{together}")
-    if not ok:
-        print(f"\nDetails of one block:  python3 check.py 1.3   (or ros2 run {PACKAGE} check.py 1.3)")
+        print(f"{label(key):9s}{state:10s}{note}{together}")
+    if first:
+        print(f"\nNext:  python3 check.py {first}   (or ros2 run {PACKAGE} check.py {first})")
     return 0
 
 
@@ -174,8 +181,8 @@ def block(root: str, what: str) -> int:
         if not chosen:
             print(f"STUDENT {what} has no test: the handout says how to check it.")
             return 0
-        print(f"STUDENT {what} has no test of its own. These are the tests of task {task}: they also need the "
-              "other blocks of the task.\n")
+        print(f"STUDENT {what} has no test of its own. These are the tests of {label('task ' + task)}: they also "
+              "need the other blocks there.\n", flush=True)
     code = subprocess.run(PYTEST + ["--tb=short"] + [f"{TESTS}::{n}" for n in chosen], cwd=root).returncode
     verdict = "all tests pass." if code == 0 else \
         f"not yet. The lines with E say what is wrong; python3 hint.py {what} helps."
