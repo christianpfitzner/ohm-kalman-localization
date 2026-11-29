@@ -2,7 +2,7 @@
 
 Lab 3 of *Intelligent Robotics* for the simulator [ir-mecanum-lab](https://github.com/christianpfitzner/ir-mecanum-lab):
 a robot drives a loop, and a Kalman filter you write finds out where it is, from GPS and odometry.
-Handout: [docs/kalman.pdf](docs/kalman.pdf).
+Handout: [docs/kalman.pdf](docs/kalman.pdf), the same text in the [wiki](https://github.com/christianpfitzner/ohm-kalman-localization/wiki).
 
 ![The hall open from above: the loop of the robot, the stop and the tunnel](docs/img/field.png)
 
@@ -58,6 +58,8 @@ The ROS 2 documentation at [docs.ros.org](https://docs.ros.org/en/jazzy/) replac
 the topics.
 
 ## Install
+
+Students: fork this repository first and clone your fork instead.
 
 ```bash
 sudo apt install ros-$ROS_DISTRO-robot-localization ros-$ROS_DISTRO-rqt-plot
