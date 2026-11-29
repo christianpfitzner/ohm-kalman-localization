@@ -3,6 +3,7 @@
 Lab 3 of *Intelligent Robotics* for the simulator [ir-mecanum-lab](https://github.com/christianpfitzner/ir-mecanum-lab):
 a robot drives a loop, and a Kalman filter you write finds out where it is, from GPS and odometry.
 Handout: [docs/kalman.pdf](docs/kalman.pdf), the same text in the [wiki](https://github.com/christianpfitzner/ohm-kalman-localization/wiki).
+Questions: [Discussions](https://github.com/christianpfitzner/ohm-kalman-localization/discussions), category *Q&A*.
 
 ![The hall open from above: the loop of the robot, the stop and the tunnel](docs/img/field.png)
 
