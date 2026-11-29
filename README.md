@@ -20,6 +20,7 @@ Your code: `student/kalman_filter.py`, `student/models.py`, two blocks of task 4
 Tests without the simulator: `python3 check.py 1.3` (a block), `1` (a task), nothing (all); from any folder
 `ros2 run ohm_kalman_localization check.py 1.3`. Hints, one at a time:
 `python3 hint.py 1.3`. Plots of the last run: `ros2 run ohm_kalman_localization plot_run.py`.
+On GitHub every push runs these checks too: tab *Actions*, the run, its summary (in a fork switch Actions on there once).
 
 | task 1, GPS alone | task 2, GPS and odometry |
 |---|---|
